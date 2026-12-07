@@ -1,5 +1,8 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { useState } from "react";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
+import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/components/glowmo/auth-context";
+import { AuthForm } from "@/components/glowmo/auth-form";
 import {
   Sparkles,
   Search,
@@ -68,8 +71,12 @@ export const Route = createFileRoute("/")({
   component: Home,
 });
 
-type Modal = "login" | "cart" | "saved" | "seller" | "menu" | "info" | null;
+type Modal = "login" | "account" | "cart" | "saved" | "seller" | "menu" | "info" | null;
 function Home() {
+  const { user, loading } = useAuth();
+  const { queryClient } = Route.useRouteContext();
+  const navigate = useNavigate();
+  const [signingOut, setSigningOut] = useState(false);
   const [mode, setMode] = useState<"diy" | "pro">("diy");
   const [category, setCategory] = useState<CategoryFilter>("All");
   const [query, setQuery] = useState("");
@@ -84,6 +91,26 @@ function Home() {
   const [info, setInfo] = useState("About Glowmo");
   const [showAllProducts, setShowAllProducts] = useState(false);
   const [showAllPros, setShowAllPros] = useState(false);
+  useEffect(() => {
+    if (user && modal === "login") setModal(null);
+  }, [user, modal]);
+  async function signOut() {
+    setSigningOut(true);
+    try {
+      await queryClient.cancelQueries();
+      queryClient.clear();
+      const { error } = await supabase.auth.signOut();
+      if (error) throw error;
+      setCart({});
+      setSaved([]);
+      setModal(null);
+      await navigate({ to: "/auth", replace: true });
+    } catch (cause) {
+      toast.error(cause instanceof Error ? cause.message : "Unable to sign out.");
+    } finally {
+      setSigningOut(false);
+    }
+  }
   const maxPrice = price === "all" ? Infinity : Number(price);
   const filteredProducts = filterProducts(category, query, maxPrice);
   const filteredPros = filterPros(category, query, location || (showAllPros ? "" : city), maxPrice);
@@ -171,9 +198,10 @@ function Home() {
             <Button
               className="ml-2 hidden min-w-20 md:inline-flex"
               size="sm"
-              onClick={() => setModal("login")}
+              disabled={loading}
+              onClick={() => setModal(user ? "account" : "login")}
             >
-              Log in
+              {loading ? "…" : user ? "Account" : "Sign in"}
             </Button>
             <Button
               variant="ghost"
@@ -540,39 +568,40 @@ function Home() {
             <DialogTitle className="font-display text-xl">
               {modal === "login"
                 ? "Your glow belongs here"
-                : modal === "cart"
-                  ? `Your bag (${cartCount})`
-                  : modal === "saved"
-                    ? "Your saved favorites"
-                    : modal === "seller"
-                      ? `Apply as a ${sellerType}`
-                      : modal === "menu"
-                        ? "Welcome to Glowmo"
-                        : info}
+                : modal === "account"
+                  ? "Your Glowmo account"
+                  : modal === "cart"
+                    ? `Your bag (${cartCount})`
+                    : modal === "saved"
+                      ? "Your saved favorites"
+                      : modal === "seller"
+                        ? `Apply as a ${sellerType}`
+                        : modal === "menu"
+                          ? "Welcome to Glowmo"
+                          : info}
             </DialogTitle>
             <DialogDescription>
               {modal === "login"
-                ? "Accounts are coming soon. For now, explore your next beauty ritual."
-                : modal === "cart"
-                  ? "Your beauty essentials, all in one place."
-                  : modal === "saved"
-                    ? "The little things you have your eye on."
-                    : modal === "seller"
-                      ? "Join a community that makes everyday beauty feel special."
-                      : modal === "menu"
-                        ? "Your beauty. Your way."
-                        : "More from Glowmo, coming soon."}
+                ? "A little beauty. A lot of you."
+                : modal === "account"
+                  ? "Welcome back to your monthly glow."
+                  : modal === "cart"
+                    ? "Your beauty essentials, all in one place."
+                    : modal === "saved"
+                      ? "The little things you have your eye on."
+                      : modal === "seller"
+                        ? "Join a community that makes everyday beauty feel special."
+                        : modal === "menu"
+                          ? "Your beauty. Your way."
+                          : "More from Glowmo, coming soon."}
             </DialogDescription>
           </DialogHeader>
-          {modal === "login" && (
-            <div className="py-6 text-center">
-              <Sparkles className="mx-auto mb-5 size-10 text-primary" />
-              <p className="text-sm text-muted-foreground">
-                Sign-up and log-in aren’t available in this preview.
-              </p>
-              <Button className="mt-6" onClick={() => setModal(null)}>
-                Keep exploring
-                <ArrowRight />
+          {modal === "login" && <AuthForm />}
+          {modal === "account" && (
+            <div className="space-y-5">
+              <p className="break-all text-sm">{user?.email}</p>
+              <Button variant="outline" disabled={signingOut} onClick={signOut}>
+                {signingOut ? "Signing out…" : "Sign out"}
               </Button>
             </div>
           )}
@@ -719,8 +748,12 @@ function Home() {
           )}
           {modal === "menu" && (
             <div className="flex flex-col gap-2 py-3">
-              <Button variant="outline" onClick={() => setModal("login")}>
-                Log in
+              <Button
+                variant="outline"
+                disabled={loading}
+                onClick={() => setModal(user ? "account" : "login")}
+              >
+                {loading ? "Loading…" : user ? "Account" : "Sign in"}
               </Button>
               <Button onClick={() => applySeller("brand")}>
                 Sell on Glowmo
@@ -732,7 +765,7 @@ function Home() {
             <p className="py-6 text-sm leading-7 text-muted-foreground">
               {info === "About"
                 ? "Glowmo brings together at-home beauty essentials and local beauty professionals for your monthly upkeep. Lashes, hair, nails, polish, and spa—your beauty, your way."
-                : "This page isn’t available in the home-page preview yet. No purchases, bookings, or personal information are processed here."}
+                : "This page isn’t available in the home-page preview yet. Purchases and bookings are not available."}
             </p>
           )}
         </DialogContent>

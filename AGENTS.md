@@ -1,4 +1,5 @@
 <!-- LOVABLE:BEGIN -->
+
 > [!IMPORTANT]
 > This project is connected to [Lovable](https://lovable.dev). Avoid rewriting
 > published git history — force pushing, or rebasing/amending/squashing commits
@@ -27,9 +28,12 @@ use the editor.
   `LOVABLE_API_KEY`. When Lovable does not provide one, users can bring their
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
+
 <!-- LOVABLE:END -->
 
 ## Project architecture
+
 - Keep sample marketplace data and pure catalog filters in `src/data/catalog.ts` so future persistent data can replace the sample source without changing the home UI.
-- The initial marketplace is frontend-only; cart and saved items are session state, and unavailable account, seller and checkout actions open clearly labeled preview dialogs.
+- Marketplace catalog, cart and saved items remain local; seller and checkout actions open preview dialogs, while account access uses Cloud Auth.
+- Keep one root-mounted auth subscription and share identity through AuthContext; public account and recovery routes remain outside auth gates so email and OAuth returns can hydrate sessions.
 - Store app photography as Lovable asset pointers, not bundled raw image files, to keep the source lightweight.
