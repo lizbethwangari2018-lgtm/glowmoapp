@@ -28,3 +28,8 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project architecture
+- Keep sample marketplace data and pure catalog filters in `src/data/catalog.ts` so future persistent data can replace the sample source without changing the home UI.
+- The initial marketplace is frontend-only; cart and saved items are session state, and unavailable account, seller and checkout actions open clearly labeled preview dialogs.
+- Store app photography as Lovable asset pointers, not bundled raw image files, to keep the source lightweight.
