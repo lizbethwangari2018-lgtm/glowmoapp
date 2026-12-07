@@ -16,7 +16,7 @@ describe("Account access", () => {
   it("signs up with a same-origin confirmation return and does not sign in an unconfirmed user", async () => {
     auth.signUp.mockResolvedValue({ data: { session: null }, error: null });
     render(<AuthForm />);
-    fireEvent.click(screen.getByRole("button", { name: "Sign up", exact: true }));
+    fireEvent.click(screen.getByRole("button", { name: "Sign up" }));
     fireEvent.change(screen.getByLabelText("Email"), { target: { value: "shopper@example.com" } });
     fireEvent.change(screen.getByLabelText(/Password/), {
       target: { value: "strong-password-123" },

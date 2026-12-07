@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/components/glowmo/auth-context";
 import { AuthForm } from "@/components/glowmo/auth-form";
+import { AccountProfile } from "@/components/glowmo/account-profile";
 import {
   Sparkles,
   Search,
@@ -600,6 +601,7 @@ function Home() {
           {modal === "account" && (
             <div className="space-y-5">
               <p className="break-all text-sm">{user?.email}</p>
+              <AccountProfile />
               <Button variant="outline" disabled={signingOut} onClick={signOut}>
                 {signingOut ? "Signing out…" : "Sign out"}
               </Button>

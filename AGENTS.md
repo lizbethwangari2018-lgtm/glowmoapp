@@ -36,4 +36,5 @@ use the editor.
 - Keep sample marketplace data and pure catalog filters in `src/data/catalog.ts` so future persistent data can replace the sample source without changing the home UI.
 - Marketplace catalog, cart and saved items remain local; seller and checkout actions open preview dialogs, while account access uses Cloud Auth.
 - Keep one root-mounted auth subscription and share identity through AuthContext; public account and recovery routes remain outside auth gates so email and OAuth returns can hydrate sessions.
+- Profiles are trigger-created and browser reads/edits use owner-filtered queries under RLS; grant only display-name updates to prevent changing identity, and key cached profile data by user ID.
 - Store app photography as Lovable asset pointers, not bundled raw image files, to keep the source lightweight.
