@@ -4,6 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/components/glowmo/auth-context";
 import { AuthForm } from "@/components/glowmo/auth-form";
 import { AccountProfile } from "@/components/glowmo/account-profile";
+import { ThemeToggle, useTheme } from "@/components/glowmo/theme";
 import {
   Sparkles,
   Search,
@@ -77,6 +78,7 @@ function Home() {
   const { user, loading } = useAuth();
   const { queryClient } = Route.useRouteContext();
   const navigate = useNavigate();
+  const { theme, toggleTheme } = useTheme();
   const [signingOut, setSigningOut] = useState(false);
   const [mode, setMode] = useState<"diy" | "pro">("diy");
   const [category, setCategory] = useState<CategoryFilter>("All");
@@ -176,6 +178,7 @@ function Home() {
             >
               Sell on Glowmo
             </Button>
+            <ThemeToggle theme={theme} onToggle={toggleTheme} />
             <Button
               variant="ghost"
               size="icon"
@@ -556,7 +559,7 @@ function Home() {
           </div>
         </div>
       </footer>
-      <Toaster position="bottom-right" richColors />
+      <Toaster position="bottom-right" richColors theme={theme} />
 
       <Dialog
         open={modal !== null}
