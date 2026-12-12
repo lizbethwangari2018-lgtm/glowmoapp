@@ -14,6 +14,61 @@ export type Database = {
   }
   public: {
     Tables: {
+      business_applications: {
+        Row: {
+          bio: string
+          business_name: string
+          business_type: string
+          city: string
+          created_at: string
+          email: string
+          id: string
+          instagram: string
+          phone: string
+          services: NonNullable<Json>
+          status: string
+          updated_at: string
+          user_id: string
+          website: string
+          zip: string
+        }
+        ComputedFields: never
+        Insert: {
+          bio: string
+          business_name: string
+          business_type: string
+          city: string
+          created_at?: string
+          email: string
+          id?: string
+          instagram?: string
+          phone?: string
+          services: NonNullable<Json>
+          status?: string
+          updated_at?: string
+          user_id: string
+          website?: string
+          zip: string
+        }
+        Update: {
+          bio?: string
+          business_name?: string
+          business_type?: string
+          city?: string
+          created_at?: string
+          email?: string
+          id?: string
+          instagram?: string
+          phone?: string
+          services?: NonNullable<Json>
+          status?: string
+          updated_at?: string
+          user_id?: string
+          website?: string
+          zip?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           created_at: string

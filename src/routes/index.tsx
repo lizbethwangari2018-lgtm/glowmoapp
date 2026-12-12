@@ -4,6 +4,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/components/glowmo/auth-context";
 import { AuthForm } from "@/components/glowmo/auth-form";
 import { AccountProfile } from "@/components/glowmo/account-profile";
+import { BusinessApplication } from "@/components/glowmo/business-application";
+import type { BusinessType } from "@/data/applications";
 import { ThemeToggle, useTheme } from "@/components/glowmo/theme";
 import {
   Sparkles,
@@ -90,7 +92,7 @@ function Home() {
   const [cart, setCart] = useState<Record<string, number>>({});
   const [modal, setModal] = useState<Modal>(null);
   const [profile, setProfile] = useState<Pro | null>(null);
-  const [sellerType, setSellerType] = useState("brand");
+  const [sellerType, setSellerType] = useState<BusinessType>("brand");
   const [info, setInfo] = useState("About Glowmo");
   const [showAllProducts, setShowAllProducts] = useState(false);
   const [showAllPros, setShowAllPros] = useState(false);
@@ -139,7 +141,7 @@ function Home() {
     setCategory(value);
     scrollTo(mode === "diy" ? "products" : "pros");
   };
-  const applySeller = (type: string) => {
+  const applySeller = (type: BusinessType) => {
     setSellerType(type);
     setModal("seller");
   };
@@ -579,7 +581,7 @@ function Home() {
                     : modal === "saved"
                       ? "Your saved favorites"
                       : modal === "seller"
-                        ? `Apply as a ${sellerType}`
+                        ? "Your business application"
                         : modal === "menu"
                           ? "Welcome to Glowmo"
                           : info}
@@ -723,33 +725,7 @@ function Home() {
             </>
           )}
           {modal === "seller" && (
-            <div className="py-5">
-              <div className="mb-5 flex flex-wrap gap-2">
-                {["brand", "salon", "freelancer"].map((type) => (
-                  <Button
-                    key={type}
-                    variant={sellerType === type ? "tabActive" : "tab"}
-                    size="sm"
-                    onClick={() => setSellerType(type)}
-                  >
-                    {type.charAt(0).toUpperCase() + type.slice(1)}
-                  </Button>
-                ))}
-              </div>
-              <p className="text-sm leading-7 text-muted-foreground">
-                Seller applications are coming soon.{" "}
-                {sellerType === "brand"
-                  ? "Bring your at-home beauty essentials to Glowmo."
-                  : "Share your services, prices, and location with beauty lovers near you."}{" "}
-                Every seller will be reviewed and approved before appearing on Glowmo.
-              </p>
-              <p className="mt-4 text-xs text-muted-foreground">
-                This preview doesn’t collect or submit applications.
-              </p>
-              <Button className="mt-5" onClick={() => setModal(null)}>
-                Back to Glowmo
-              </Button>
-            </div>
+            <BusinessApplication initialType={sellerType} onSignIn={() => setModal("login")} />
           )}
           {modal === "menu" && (
             <div className="flex flex-col gap-2 py-3">

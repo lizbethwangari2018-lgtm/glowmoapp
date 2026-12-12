@@ -8,6 +8,20 @@
       "when": 1796655964737,
       "tag": "0000_create_owner_profiles",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797072321590,
+      "tag": "0001_business_applications",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797072474373,
+      "tag": "0002_restrict_application_column_access",
+      "breakpoints": true
     }
   ]
 }

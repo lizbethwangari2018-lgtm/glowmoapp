@@ -11,3 +11,9 @@
 - [ ] Add email sign-up/sign-in, Google and Lovable sign-in, and sign-out.
 - [ ] Add password recovery and verify account flows.
 - [ ] Store profiles with owner-only read and edit access; verify another user cannot access them.
+
+# Business applications
+
+- [x] Save validated pending business applications with owner-only read and edit access.
+- [x] Replace the preview dialog with a signed-in application form using existing theme styles.
+- [x] Verify submission, editing, privacy, and both themes.
