@@ -25,3 +25,11 @@
 - [x] Cascade application deletion from the account profile.
 - [x] Reopen the chosen application after sign-in session hydration; verify themes.
 - [ ] Verify an actual Google sign-in round trip (requires Google account interaction).
+
+# Admin review and approved pros
+
+- [ ] Store admin roles separately and enforce review access in the database.
+- [ ] Add an admin-only application review page with approve and reject actions.
+- [ ] Show approved salons and freelancers in Find a Pro, and label sample pros as Demo.
+- [ ] Verify admin and non-admin access, listing visibility, tests, and both themes.
+- [ ] Assign the first admin role to the user's chosen account (waiting for email).

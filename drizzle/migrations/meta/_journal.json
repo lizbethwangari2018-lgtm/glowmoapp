@@ -29,6 +29,13 @@
       "when": 1797247706064,
       "tag": "0003_application_positive_prices_and_account_link",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1797250823093,
+      "tag": "0004_secure_admin_reviews_and_public_pros",
+      "breakpoints": true
     }
   ]
 }
