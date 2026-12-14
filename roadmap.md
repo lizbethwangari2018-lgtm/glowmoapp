@@ -17,3 +17,11 @@
 - [x] Save validated pending business applications with owner-only read and edit access.
 - [x] Replace the preview dialog with a signed-in application form using existing theme styles.
 - [x] Verify submission, editing, privacy, and both themes.
+
+# Application improvements
+
+- [x] Preserve approval on seller edits and verify it.
+- [x] Start prices empty and enforce positive prices in the form and database.
+- [x] Cascade application deletion from the account profile.
+- [x] Reopen the chosen application after sign-in session hydration; verify themes.
+- [ ] Verify an actual Google sign-in round trip (requires Google account interaction).

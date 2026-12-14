@@ -52,6 +52,33 @@ describe("Business applications", () => {
     await readOwnApplication(owner);
     expect(mocks.eq).toHaveBeenCalledWith("user_id", owner);
   });
+  it("preserves approved status when changing name, bio and prices", async () => {
+    mocks.single.mockResolvedValue({
+      data: { id: "application-a", status: "approved" },
+      error: null,
+    });
+    const edited = {
+      ...input,
+      business_name: "New Glow Studio",
+      bio: "Updated studio bio.",
+      services: [{ name: "Nails", starting_price: 50 }],
+    };
+    const saved = await saveOwnApplication(owner, edited, "application-a");
+    expect(mocks.update).toHaveBeenCalledWith(edited);
+    expect(mocks.update.mock.calls[0]?.[0]).not.toHaveProperty("status");
+    expect(saved.status).toBe("approved");
+  });
+  it("requires a price above zero", () => {
+    for (const starting_price of [0, -1])
+      expect(
+        applicationSchema.safeParse({ ...input, services: [{ name: "Nails", starting_price }] })
+          .success,
+      ).toBe(false);
+    expect(
+      applicationSchema.safeParse({ ...input, services: [{ name: "Nails", starting_price: 0.01 }] })
+        .success,
+    ).toBe(true);
+  });
   it("edits only the owner's specific application without changing status or identity", async () => {
     await saveOwnApplication(
       owner,

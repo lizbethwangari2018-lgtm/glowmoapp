@@ -17,7 +17,7 @@ export const applicationSchema = z.object({
         name: z.string().trim().min(1, "Enter a service name.").max(100),
         starting_price: z
           .number()
-          .min(0)
+          .positive("Enter a starting price above 0.")
           .max(100000)
           .refine(
             (value) => Math.abs(value * 100 - Math.round(value * 100)) < 0.000001,

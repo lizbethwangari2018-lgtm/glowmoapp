@@ -6,6 +6,11 @@ import { AuthForm } from "@/components/glowmo/auth-form";
 import { AccountProfile } from "@/components/glowmo/account-profile";
 import { BusinessApplication } from "@/components/glowmo/business-application";
 import type { BusinessType } from "@/data/applications";
+import {
+  consumeApplicationReturn,
+  rememberApplicationReturn,
+  clearApplicationReturn,
+} from "@/data/application-return";
 import { ThemeToggle, useTheme } from "@/components/glowmo/theme";
 import {
   Sparkles,
@@ -97,7 +102,12 @@ function Home() {
   const [showAllProducts, setShowAllProducts] = useState(false);
   const [showAllPros, setShowAllPros] = useState(false);
   useEffect(() => {
-    if (user && modal === "login") setModal(null);
+    if (!user) return;
+    const applicationType = consumeApplicationReturn();
+    if (applicationType) {
+      setSellerType(applicationType);
+      setModal("seller");
+    } else if (modal === "login") setModal(null);
   }, [user, modal]);
   async function signOut() {
     setSigningOut(true);
@@ -566,7 +576,10 @@ function Home() {
       <Dialog
         open={modal !== null}
         onOpenChange={(open) => {
-          if (!open) setModal(null);
+          if (!open) {
+            clearApplicationReturn();
+            setModal(null);
+          }
         }}
       >
         <DialogContent className="max-h-[85vh] max-w-lg overflow-y-auto rounded-2xl">
@@ -725,7 +738,13 @@ function Home() {
             </>
           )}
           {modal === "seller" && (
-            <BusinessApplication initialType={sellerType} onSignIn={() => setModal("login")} />
+            <BusinessApplication
+              initialType={sellerType}
+              onSignIn={() => {
+                rememberApplicationReturn(sellerType);
+                setModal("login");
+              }}
+            />
           )}
           {modal === "menu" && (
             <div className="flex flex-col gap-2 py-3">

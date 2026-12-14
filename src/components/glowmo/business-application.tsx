@@ -87,13 +87,13 @@ function ApplicationEditor({
           phone: "",
           website: "",
           instagram: "",
-          services: [{ name: "", starting_price: 0 }],
+          services: [{ name: "", starting_price: undefined }],
         },
   );
   const [services, setServices] = useState(() =>
     values.services.map((service) => ({
       name: service.name,
-      price: String(service.starting_price),
+      price: service.starting_price === undefined ? "" : String(service.starting_price),
     })),
   );
   const [id, setId] = useState(existing?.id);
@@ -214,7 +214,7 @@ function ApplicationEditor({
                 <Input
                   type="number"
                   required
-                  min="0"
+                  min="0.01"
                   max="100000"
                   step="0.01"
                   value={service.price}

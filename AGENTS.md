@@ -35,7 +35,8 @@ use the editor.
 
 - Keep sample marketplace data and pure catalog filters in `src/data/catalog.ts` so future persistent data can replace the sample source without changing the home UI.
 - Marketplace catalog, cart and saved items remain local; checkout opens a preview dialog, while account access uses Cloud Auth.
-- Business applications use a dedicated validated data module and an owner-keyed dialog form; database policies enforce ownership and column grants protect review status and identity.
+- Business applications use a dedicated validated data module and an owner-keyed dialog form; database policies and column grants protect status and identity, updates retain approval, and a profile foreign key cascades account deletion.
+- Persist only the chosen application type in sessionStorage for sign-in return; consume it after session hydration so email and OAuth reopen the form without storing credentials.
 - Keep one root-mounted auth subscription and share identity through AuthContext; public account and recovery routes remain outside auth gates so email and OAuth returns can hydrate sessions.
 - Profiles are trigger-created and browser reads/edits use owner-filtered queries under RLS; grant only display-name updates to prevent changing identity, and key cached profile data by user ID.
 - Store app photography as Lovable asset pointers, not bundled raw image files, to keep the source lightweight.
