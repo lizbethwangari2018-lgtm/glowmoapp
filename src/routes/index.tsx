@@ -1,5 +1,8 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { readOwnAdminRole } from "@/data/admin";
+import { approvedProfessionalsQueryOptions } from "@/data/professionals";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/components/glowmo/auth-context";
 import { AuthForm } from "@/components/glowmo/auth-form";
@@ -126,11 +129,25 @@ function Home() {
       setSigningOut(false);
     }
   }
+  const adminRole = useQuery({
+    queryKey: ["admin-role", user?.id],
+    enabled: Boolean(user),
+    queryFn: () => (user ? readOwnAdminRole(user.id) : Promise.resolve(false)),
+  });
+  const approvedPros = useQuery(approvedProfessionalsQueryOptions);
+  const directoryPros = [...(approvedPros.data ?? []), ...pros];
+  const directoryCities = [...new Set([...cities, ...directoryPros.map((pro) => pro.city)])];
   const maxPrice = price === "all" ? Infinity : Number(price);
   const filteredProducts = filterProducts(category, query, maxPrice);
-  const filteredPros = filterPros(category, query, location || (showAllPros ? "" : city), maxPrice);
+  const filteredPros = filterPros(
+    category,
+    query,
+    location || (showAllPros ? "" : city),
+    maxPrice,
+    directoryPros,
+  );
   const visibleProducts = filteredProducts.slice(0, showAllProducts ? 24 : 8);
-  const visiblePros = filteredPros.slice(0, showAllPros ? 12 : 6);
+  const visiblePros = filteredPros.slice(0, showAllPros ? undefined : 6);
   const cartCount = Object.values(cart).reduce((total, quantity) => total + quantity, 0);
   const cartProducts = products.filter((product) => (cart[product.id] ?? 0) > 0);
   const cartTotal = cartProducts.reduce(
@@ -437,12 +454,20 @@ function Home() {
                 }}
               >
                 <option value="all">All cities</option>
-                {cities.map((item) => (
+                {directoryCities.map((item) => (
                   <option key={item}>{item}</option>
                 ))}
               </select>
             </label>
           </div>
+          {approvedPros.isError && (
+            <p role="alert" className="mb-4 text-sm text-destructive">
+              Approved professionals could not be loaded.{" "}
+              <Button variant="link" size="sm" onClick={() => approvedPros.refetch()}>
+                Try again
+              </Button>
+            </p>
+          )}
           {visiblePros.length ? (
             <div className="pro-grid">
               {visiblePros.map((pro) => (
@@ -620,6 +645,11 @@ function Home() {
             <div className="space-y-5">
               <p className="break-all text-sm">{user?.email}</p>
               <AccountProfile />
+              {adminRole.data && (
+                <Button asChild variant="outline">
+                  <Link to="/admin">Review seller applications</Link>
+                </Button>
+              )}
               <Button variant="outline" disabled={signingOut} onClick={signOut}>
                 {signingOut ? "Signing out…" : "Sign out"}
               </Button>
@@ -785,11 +815,19 @@ function Home() {
                   {profile.type} · {profile.city} {profile.zip}
                 </DialogDescription>
               </DialogHeader>
-              <img
-                className="h-48 w-full rounded-xl object-cover"
-                src={profile.image}
-                alt={profile.name}
-              />
+              {profile.isDemo !== false && <span className="demo-badge w-fit">Demo</span>}
+              {profile.image ? (
+                <img
+                  className="h-48 w-full rounded-xl object-cover"
+                  src={profile.image}
+                  alt={profile.name}
+                />
+              ) : (
+                <div className="pro-identity rounded-xl">
+                  <Sparkles />
+                  <span>{profile.name}</span>
+                </div>
+              )}
               <p className="text-sm leading-6 text-muted-foreground">{profile.bio}</p>
               <h3 className="text-sm font-semibold">Services & starting prices</h3>
               <div className="divide-y divide-border">
@@ -800,30 +838,45 @@ function Home() {
                   </div>
                 ))}
               </div>
-              <div className="grid grid-cols-2 gap-2">
-                {[
-                  { label: "Call", icon: Phone },
-                  { label: "Email", icon: Mail },
-                  { label: "Instagram", icon: Instagram },
-                  { label: "Website", icon: Globe },
-                ].map((contact) => (
-                  <Button
-                    key={contact.label}
-                    variant="outline"
-                    onClick={() =>
-                      toast.info(
-                        `${contact.label} details will be available when this seller joins Glowmo.`,
-                      )
-                    }
-                  >
-                    <contact.icon />
-                    {contact.label}
-                  </Button>
-                ))}
-              </div>
+              {profile.contact ? (
+                <div className="grid grid-cols-2 gap-2">
+                  {[
+                    {
+                      label: "Call",
+                      icon: Phone,
+                      href: profile.contact.phone ? `tel:${profile.contact.phone}` : "",
+                    },
+                    { label: "Email", icon: Mail, href: `mailto:${profile.contact.email}` },
+                    {
+                      label: "Instagram",
+                      icon: Instagram,
+                      href: profile.contact.instagram
+                        ? `https://www.instagram.com/${profile.contact.instagram.replace(/^@/, "")}/`
+                        : "",
+                    },
+                    { label: "Website", icon: Globe, href: profile.contact.website },
+                  ]
+                    .filter((contact) => contact.href)
+                    .map((contact) => (
+                      <Button key={contact.label} variant="outline" asChild>
+                        <a
+                          href={contact.href}
+                          target={contact.href.startsWith("http") ? "_blank" : undefined}
+                          rel="noopener noreferrer"
+                        >
+                          <contact.icon />
+                          {contact.label}
+                        </a>
+                      </Button>
+                    ))}
+                </div>
+              ) : (
+                <p className="text-xs text-muted-foreground">
+                  Demo profile. Contact information is not available.
+                </p>
+              )}
               <p className="text-xs text-muted-foreground">
-                Sample profile. Contact information is not yet available. Arrange appointments
-                directly with your pro.
+                Arrange appointments directly with your pro.
               </p>
             </>
           )}

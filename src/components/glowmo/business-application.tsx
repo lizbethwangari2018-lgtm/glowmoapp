@@ -124,7 +124,10 @@ function ApplicationEditor({
     try {
       const data = await saveOwnApplication(userId, result.data, id);
       setId(data.id);
-      await queryClient.invalidateQueries({ queryKey: ["business-application", userId] });
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["business-application", userId] }),
+        queryClient.invalidateQueries({ queryKey: ["approved-professionals"] }),
+      ]);
       setSaved(true);
     } catch {
       setError("Your application could not be saved. Please try again.");

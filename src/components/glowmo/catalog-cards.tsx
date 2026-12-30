@@ -1,4 +1,4 @@
-import { Heart, MapPin, Plus, Star, ArrowUpRight } from "lucide-react";
+import { Heart, MapPin, Plus, Star, ArrowUpRight, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { usd, startingPrice, type Product, type Pro } from "@/data/catalog";
 
@@ -58,21 +58,29 @@ export function ProductCard({
 export function ProCard({ pro, onView }: { pro: Pro; onView: () => void }) {
   return (
     <article className="pro-card">
-      <img
-        className="pro-photo"
-        src={pro.image}
-        alt={
-          pro.type === "Salon" ? `${pro.name} salon interior` : `${pro.name}, beauty professional`
-        }
-        loading="lazy"
-      />
+      {pro.image ? (
+        <img
+          className="pro-photo"
+          src={pro.image}
+          alt={
+            pro.type === "Salon" ? `${pro.name} salon interior` : `${pro.name}, beauty professional`
+          }
+          loading="lazy"
+        />
+      ) : (
+        <div className="pro-photo pro-identity" aria-label={`${pro.name} business profile`}>
+          <Sparkles />
+          <span>{pro.name}</span>
+        </div>
+      )}
       <div className="pro-details">
         <div className="flex items-center justify-between">
           <span className="pro-type">{pro.type}</span>
-          <span className="rating !mt-0">
-            <Star />
-            {pro.rating.toFixed(1)} ({pro.reviews})
-          </span>
+          {pro.isDemo !== false ? (
+            <span className="demo-badge">Demo</span>
+          ) : (
+            <span className="pro-type">Approved</span>
+          )}
         </div>
         <h3 className="pro-name">{pro.name}</h3>
         <p className="mt-2 flex items-center gap-1 text-xs text-muted-foreground">

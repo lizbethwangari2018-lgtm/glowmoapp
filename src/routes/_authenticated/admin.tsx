@@ -1,3 +1,4 @@
+import { z } from "zod";
 import { useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -20,6 +21,7 @@ import { Button } from "@/components/ui/button";
 import {
   applicationStatuses,
   readApplicationsForReview,
+  readApplicationCounts,
   readOwnAdminRole,
   reviewApplication,
   type ApplicationStatus,
@@ -29,6 +31,7 @@ import { approvedProfessionalsQueryOptions } from "@/data/professionals";
 import { applicationSchema } from "@/data/applications";
 
 export const Route = createFileRoute("/_authenticated/admin")({
+  validateSearch: z.object({ status: z.string().optional(), page: z.number().optional() }),
   head: () => ({
     meta: [
       { title: "Seller application review — Glowmo Admin" },
@@ -117,11 +120,21 @@ function AdminPage() {
 
 function ReviewDashboard() {
   const queryClient = useQueryClient();
+  const search = Route.useSearch();
+  const navigate = Route.useNavigate();
+  const filter =
+    search.status === "all" || search.status === "approved" || search.status === "rejected"
+      ? search.status
+      : "pending";
+  const page = Math.max(1, Math.floor(search.page ?? 1));
   const applications = useQuery({
-    queryKey: ["admin-applications"],
-    queryFn: readApplicationsForReview,
+    queryKey: ["admin-applications", filter, page],
+    queryFn: () => readApplicationsForReview(filter, page),
   });
-  const [filter, setFilter] = useState<"all" | ApplicationStatus>("pending");
+  const totals = useQuery({
+    queryKey: ["admin-application-counts"],
+    queryFn: readApplicationCounts,
+  });
   const [busyId, setBusyId] = useState<string | null>(null);
   const [error, setError] = useState("");
 
@@ -132,6 +145,8 @@ function ReviewDashboard() {
       await reviewApplication(id, status);
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: ["admin-applications"] }),
+        queryClient.invalidateQueries({ queryKey: ["admin-application-counts"] }),
+        queryClient.invalidateQueries({ queryKey: ["business-application"] }),
         queryClient.invalidateQueries({ queryKey: approvedProfessionalsQueryOptions.queryKey }),
       ]);
     } catch {
@@ -141,14 +156,9 @@ function ReviewDashboard() {
     }
   }
 
-  const rows = applications.data ?? [];
-  const visible = filter === "all" ? rows : rows.filter((row) => row.status === filter);
-  const counts = Object.fromEntries(
-    applicationStatuses.map((status) => [
-      status,
-      rows.filter((row) => row.status === status).length,
-    ]),
-  );
+  const visible = applications.data?.rows ?? [];
+  const counts = totals.data ?? {};
+  const total = Object.values(counts).reduce((sum, count) => sum + count, 0);
 
   return (
     <main className="page-width admin-main">
@@ -164,7 +174,7 @@ function ReviewDashboard() {
           </p>
         </div>
         <div className="review-total">
-          <strong>{counts.pending ?? 0}</strong>
+          <strong>{counts["pending"] ?? 0}</strong>
           <span>Pending review</span>
         </div>
       </section>
@@ -176,14 +186,19 @@ function ReviewDashboard() {
             size="sm"
             variant={filter === status ? "tabActive" : "tab"}
             aria-pressed={filter === status}
-            onClick={() => setFilter(status)}
+            onClick={() => navigate({ search: { status, page: 1 } })}
           >
             {status === "all" ? "All" : status.charAt(0).toUpperCase() + status.slice(1)}
-            <span>{status === "all" ? rows.length : (counts[status] ?? 0)}</span>
+            <span>{status === "all" ? total : (counts[status] ?? 0)}</span>
           </Button>
         ))}
       </div>
 
+      {totals.isError && (
+        <p role="alert" className="review-error">
+          Application counts could not be loaded.
+        </p>
+      )}
       {error && (
         <p role="alert" className="review-error">
           {error}
@@ -225,7 +240,10 @@ function ReviewDashboard() {
                     </p>
                   </div>
                   <time dateTime={application.created_at}>
-                    Applied {new Intl.DateTimeFormat("en-US", { dateStyle: "medium" }).format(new Date(application.created_at))}
+                    Applied{" "}
+                    {new Intl.DateTimeFormat("en-US", { dateStyle: "medium" }).format(
+                      new Date(application.created_at),
+                    )}
                   </time>
                 </div>
                 <p className="review-bio">{application.bio}</p>
@@ -249,8 +267,16 @@ function ReviewDashboard() {
                       <Phone /> {application.phone}
                     </a>
                   )}
-                  {application.instagram && <span><Instagram /> {application.instagram}</span>}
-                  {application.website && <span><Globe /> Website provided</span>}
+                  {application.instagram && (
+                    <span>
+                      <Instagram /> {application.instagram}
+                    </span>
+                  )}
+                  {application.website && (
+                    <span>
+                      <Globe /> Website provided
+                    </span>
+                  )}
                 </div>
                 <div className="review-actions">
                   <Button
@@ -266,13 +292,36 @@ function ReviewDashboard() {
                     onClick={() => review(application.id, "approved")}
                     aria-label={`Approve ${application.business_name}`}
                   >
-                    {busy ? <LoaderCircle className="animate-spin motion-reduce:animate-none" /> : <Check />}
+                    {busy ? (
+                      <LoaderCircle className="animate-spin motion-reduce:animate-none" />
+                    ) : (
+                      <Check />
+                    )}
                     Approve
                   </Button>
                 </div>
               </article>
             );
           })}
+        </div>
+      )}
+      {!applications.isPending && !applications.isError && (
+        <div className="review-actions">
+          <Button
+            variant="outline"
+            disabled={page === 1}
+            onClick={() => navigate({ search: { status: filter, page: page - 1 } })}
+          >
+            Previous page
+          </Button>
+          <span className="self-center text-sm text-muted-foreground">Page {page}</span>
+          <Button
+            variant="outline"
+            disabled={page * 20 >= (applications.data?.count ?? 0)}
+            onClick={() => navigate({ search: { status: filter, page: page + 1 } })}
+          >
+            Next page
+          </Button>
         </div>
       )}
     </main>

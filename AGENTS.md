@@ -40,3 +40,5 @@ use the editor.
 - Keep one root-mounted auth subscription and share identity through AuthContext; public account and recovery routes remain outside auth gates so email and OAuth returns can hydrate sessions.
 - Profiles are trigger-created and browser reads/edits use owner-filtered queries under RLS; grant only display-name updates to prevent changing identity, and key cached profile data by user ID.
 - Store app photography as Lovable asset pointers, not bundled raw image files, to keep the source lightweight.
+
+- Store roles in protected public.user_roles and enforce review status changes with a database role check; the public directory reads approved salon/freelancer rows, while sample pros remain clearly marked Demo.

@@ -284,16 +284,18 @@ export const products: Product[] = [
   },
 ];
 export const cities = ["Los Angeles, CA", "Houston, TX", "Atlanta, GA", "New York, NY"] as const;
-export type Service = { name: string; price: number; category: Category };
+export type Service = { name: string; price: number; category?: Category };
 export type Pro = {
   id: string;
   name: string;
   type: "Salon" | "Freelancer";
   city: string;
   zip: string;
-  image: string;
-  rating: number;
-  reviews: number;
+  image?: string;
+  rating?: number;
+  reviews?: number;
+  isDemo?: boolean;
+  contact?: { email: string; phone: string; website: string; instagram: string };
   services: Service[];
   bio: string;
 };
@@ -513,10 +515,11 @@ export function filterPros(
   query: string,
   location: string,
   maxPrice: number,
+  source: Pro[] = pros,
 ) {
   const term = query.toLowerCase().trim();
   const place = location.toLowerCase().trim();
-  return pros.filter(
+  return source.filter(
     (p) =>
       (category === "All" || p.services.some((s) => s.category === category)) &&
       startingPrice(p) <= maxPrice &&

@@ -32,4 +32,4 @@
 - [ ] Add an admin-only application review page with approve and reject actions.
 - [ ] Show approved salons and freelancers in Find a Pro, and label sample pros as Demo.
 - [ ] Verify admin and non-admin access, listing visibility, tests, and both themes.
-- [ ] Assign the first admin role to the user's chosen account (waiting for email).
+- [ ] Assign the first admin role to lizbethwangari2018@gmail.com (waiting for Cloud startup).
