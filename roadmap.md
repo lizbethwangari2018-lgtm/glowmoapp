@@ -33,3 +33,10 @@
 - [ ] Show approved salons and freelancers in Find a Pro, and label sample pros as Demo.
 - [ ] Verify admin and non-admin access, listing visibility, tests, and both themes.
 - [ ] Assign the first admin role to lizbethwangari2018@gmail.com (waiting for Cloud startup).
+
+# Public pro profiles
+
+- [ ] Add profile photo uploads to seller applications and show photos on approved public profiles.
+- [ ] Add shareable approved-pro profile pages and open them from “View profile.”
+- [ ] Keep private contact details out of public listings and profile pages.
+- [ ] Verify approved-only access, profile content, mobile layout, and both themes.
